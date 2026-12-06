@@ -95,17 +95,17 @@ namespace tremotesf {
         );
     }
 
-    bool ServerSettingsData::canRenameFiles() const { return (rpcVersion >= 15); }
+    bool ServerCapabilities::canRenameFiles() const { return (mRpcVersion >= 15); }
 
-    bool ServerSettingsData::canShowFreeSpaceForPath() const { return (rpcVersion >= 15); }
+    bool ServerCapabilities::canShowFreeSpaceForPath() const { return (mRpcVersion >= 15); }
 
-    bool ServerSettingsData::hasSessionIdFile() const { return (rpcVersion >= 16); }
+    bool ServerCapabilities::hasSessionIdFile() const { return (mRpcVersion >= 16); }
 
-    bool ServerSettingsData::hasTableMode() const { return (rpcVersion >= 16); }
+    bool ServerCapabilities::hasTableMode() const { return (mRpcVersion >= 16); }
 
-    bool ServerSettingsData::hasTrackerListProperty() const { return (rpcVersion >= 17); }
+    bool ServerCapabilities::hasTrackerListProperty() const { return (mRpcVersion >= 17); }
 
-    bool ServerSettingsData::hasLabelsProperty() const { return (rpcVersion >= 16); }
+    bool ServerCapabilities::hasLabelsProperty() const { return (mRpcVersion >= 16); }
 
     ServerSettings::ServerSettings(Rpc* rpc, QObject* parent) : QObject(parent), mRpc(rpc), mSaveOnSet(true) {}
 

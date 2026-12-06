@@ -293,7 +293,7 @@ namespace tremotesf {
 
         QObject::connect(rpc, &Rpc::connectedChanged, this, [=] {
             const bool serverSupportsLabels =
-                rpc->isConnected() ? rpc->serverSettings()->data().hasLabelsProperty() : true;
+                rpc->isConnected() ? rpc->serverSettings()->serverCapabilities().hasLabelsProperty() : true;
             if (serverSupportsLabels) {
                 labelsCheckBox->setVisible(true);
                 labelsListView->setVisible(labelsCheckBox->isChecked());

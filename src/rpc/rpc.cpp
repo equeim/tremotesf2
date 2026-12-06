@@ -580,7 +580,7 @@ namespace tremotesf {
     }
 
     Coroutine<std::optional<qint64>> Rpc::getDownloadDirFreeSpaceImpl() {
-        if (mServerSettings->data().canShowFreeSpaceForPath()) {
+        if (mServerSettings->serverCapabilities().canShowFreeSpaceForPath()) {
             co_return co_await getFreeSpaceForPathImpl(mServerSettings->data().downloadDirectory);
         }
         co_return co_await getDownloadDirFreeSpaceLegacyMethod();
@@ -610,7 +610,7 @@ namespace tremotesf {
         if (!isConnected()) {
             co_return std::nullopt;
         }
-        if (mServerSettings->data().canShowFreeSpaceForPath()) {
+        if (mServerSettings->serverCapabilities().canShowFreeSpaceForPath()) {
             co_return co_await getFreeSpaceForPathImpl(std::move(path));
         }
         if (path == mServerSettings->data().downloadDirectory) {
@@ -736,7 +736,7 @@ namespace tremotesf {
         const auto response = co_await mRequestRouter->postRequest("session-get"_L1, R"({"method":"session-get"})"_ba);
         if (response.success) {
             mServerSettings->update(response.arguments);
-            if (mServerSettings->data().hasTableMode()) {
+            if (mServerSettings->serverCapabilities().hasTableMode()) {
                 mGetTorrentsRequestData = RequestRouter::makeRequestData(
                     "torrent-get"_L1,
                     QJsonObject{{u"fields"_s, Torrent::updateFields(mServerSettings)}, {u"format"_s, "table"_L1}}
@@ -844,7 +844,7 @@ namespace tremotesf {
         {
             const QJsonArray torrentsJsons = response.arguments.value("torrents"_L1).toArray();
             std::vector<NewTorrent> newTorrents{};
-            if (mServerSettings->data().hasTableMode()) {
+            if (mServerSettings->serverCapabilities().hasTableMode()) {
                 if (!torrentsJsons.empty()) {
                     const auto keys = Torrent::mapUpdateKeys(torrentsJsons.first().toArray());
                     const auto idKeyIndex = Torrent::idKeyIndex(keys);
@@ -941,7 +941,7 @@ namespace tremotesf {
 
     Coroutine<> Rpc::checkIfServerIsLocal() {
         info().log("checkIfServerIsLocal() called");
-        if (mServerSettings->data().hasSessionIdFile()
+        if (mServerSettings->serverCapabilities().hasSessionIdFile()
             && !mRequestRouter->sessionId().isEmpty()
             && isTransmissionSessionIdFileExists(mRequestRouter->sessionId())) {
             mServerIsLocal = true;
