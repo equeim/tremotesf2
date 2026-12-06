@@ -264,7 +264,7 @@ namespace tremotesf {
             }
         }
 
-        if (mRpc->serverSettings()->data().canRenameFiles()) {
+        if (mRpc->serverSettings()->serverCapabilities().canRenameFiles()) {
             contextMenu.addSeparator();
             QAction* renameAction = contextMenu.addAction(
                 QIcon::fromTheme("edit-rename"_L1),

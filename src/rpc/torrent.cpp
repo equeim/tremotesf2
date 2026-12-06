@@ -516,7 +516,7 @@ namespace tremotesf {
     QJsonArray Torrent::updateFields(const ServerSettings* serverSettings) {
         QJsonArray fields{};
         for (auto key : allUpdateKeys) {
-            if (key == TorrentData::UpdateKey::Labels && !serverSettings->data().hasLabelsProperty()) {
+            if (key == TorrentData::UpdateKey::Labels && !serverSettings->serverCapabilities().hasLabelsProperty()) {
                 continue;
             }
             fields.push_back(updateKeyString(key));
@@ -677,7 +677,7 @@ namespace tremotesf {
     }
 
     void Torrent::addTrackers(std::span<const std::set<QString>> announceUrls) {
-        if (mRpc->serverSettings()->data().hasTrackerListProperty()) {
+        if (mRpc->serverSettings()->serverCapabilities().hasTrackerListProperty()) {
             const auto existingTrackers = toTieredAnnounceUrls(mData.trackers);
             debug().log("Merging exisiting trackers {} with {}", existingTrackers, announceUrls);
             const auto merged = mergeTrackers(existingTrackers, announceUrls);
@@ -695,7 +695,7 @@ namespace tremotesf {
     }
 
     void Torrent::setTracker(int trackerId, const QString& announce) {
-        if (!mRpc->serverSettings()->data().hasTrackerListProperty()) {
+        if (!mRpc->serverSettings()->serverCapabilities().hasTrackerListProperty()) {
             mRpc->setTorrentProperty(mData.id, replaceTrackerKey, QJsonArray{trackerId, announce}, true);
             return;
         }
@@ -713,7 +713,7 @@ namespace tremotesf {
     }
 
     void Torrent::removeTrackers(std::span<const int> ids) {
-        if (!mRpc->serverSettings()->data().hasTrackerListProperty()) {
+        if (!mRpc->serverSettings()->serverCapabilities().hasTrackerListProperty()) {
             mRpc->setTorrentProperty(mData.id, removeTrackerKey, toJsonArray(ids), true);
             return;
         }

@@ -330,7 +330,7 @@ namespace tremotesf {
         }
 
         mEditLabelsGroupBox->setVisible(
-            mRpc->isConnected() ? mRpc->serverSettings()->data().hasLabelsProperty() : true
+            mRpc->isConnected() ? mRpc->serverSettings()->serverCapabilities().hasLabelsProperty() : true
         );
 
         canAcceptUpdate();

@@ -15,6 +15,21 @@ class QJsonObject;
 namespace tremotesf {
     class Rpc;
 
+    class ServerCapabilities {
+    public:
+        explicit ServerCapabilities(int rpcVersion) : mRpcVersion(rpcVersion) {}
+
+        [[nodiscard]] bool canRenameFiles() const;
+        [[nodiscard]] bool canShowFreeSpaceForPath() const;
+        [[nodiscard]] bool hasSessionIdFile() const;
+        [[nodiscard]] bool hasTableMode() const;
+        [[nodiscard]] bool hasTrackerListProperty() const;
+        [[nodiscard]] bool hasLabelsProperty() const;
+
+    private:
+        int mRpcVersion;
+    };
+
     struct ServerSettingsData {
         Q_GADGET
     public:
@@ -35,12 +50,7 @@ namespace tremotesf {
         enum class EncryptionMode { Allowed, Preferred, Required };
         Q_ENUM(EncryptionMode)
 
-        [[nodiscard]] bool canRenameFiles() const;
-        [[nodiscard]] bool canShowFreeSpaceForPath() const;
-        [[nodiscard]] bool hasSessionIdFile() const;
-        [[nodiscard]] bool hasTableMode() const;
-        [[nodiscard]] bool hasTrackerListProperty() const;
-        [[nodiscard]] bool hasLabelsProperty() const;
+        [[nodiscard]] ServerCapabilities serverCapabilities() const { return ServerCapabilities(rpcVersion); }
 
         int rpcVersion = 0;
         int minimumRpcVersion = 0;
@@ -146,6 +156,8 @@ namespace tremotesf {
         void save() const;
 
         [[nodiscard]] const ServerSettingsData& data() const { return mData; };
+
+        [[nodiscard]] ServerCapabilities serverCapabilities() const { return mData.serverCapabilities(); }
 
     private:
         Rpc* mRpc;
