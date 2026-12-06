@@ -158,7 +158,7 @@ namespace tremotesf {
         void startTorrents(std::span<const int> ids);
         void startTorrentsNow(std::span<const int> ids);
         void pauseTorrents(std::span<const int> ids);
-        void removeTorrents(std::span<const int> ids, bool deleteFiles);
+        void removeTorrents(std::span<const QString> hashes, bool deleteFiles);
         void checkTorrents(std::span<const int> ids);
         void moveTorrentsToTop(std::span<const int> ids);
         void moveTorrentsUp(std::span<const int> ids);
