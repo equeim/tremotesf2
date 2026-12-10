@@ -85,57 +85,51 @@ namespace tremotesf {
     void ServerSettingsDialog::accept() {
         ServerSettings* settings = mRpc->serverSettings();
 
-        settings->setSaveOnSet(false);
+        auto data = settings->data();
 
-        settings->setDownloadDirectory(mDownloadDirectoryWidget->path());
-        settings->setStartAddedTorrents(mStartAddedTorrentsCheckBox->isChecked());
-        //settings->setTrashTorrentFiles(mTrashTorrentFilesCheckBox->isChecked());
-        settings->setRenameIncompleteFiles(mIncompleteFilesCheckBox->isChecked());
-        settings->setIncompleteDirectoryEnabled(mIncompleteDirectoryCheckBox->isChecked());
-        settings->setIncompleteDirectory(mIncompleteDirectoryWidget->path());
+        data.downloadDirectory = mDownloadDirectoryWidget->path();
+        data.startAddedTorrents = mStartAddedTorrentsCheckBox->isChecked();
+        data.renameIncompleteFiles = mIncompleteFilesCheckBox->isChecked();
+        data.incompleteDirectoryEnabled = mIncompleteDirectoryCheckBox->isChecked();
+        data.incompleteDirectory = mIncompleteDirectoryWidget->path();
 
-        settings->setRatioLimited(mRatioLimitCheckBox->isChecked());
-        settings->setRatioLimit(mRatioLimitSpinBox->value());
-        settings->setIdleSeedingLimited(mIdleSeedingLimitCheckBox->isChecked());
-        settings->setIdleSeedingLimit(mIdleSeedingLimitSpinBox->value());
+        data.ratioLimited = mRatioLimitCheckBox->isChecked();
+        data.ratioLimit = mRatioLimitSpinBox->value();
+        data.idleSeedingLimited = mIdleSeedingLimitCheckBox->isChecked();
+        data.idleSeedingLimit = mIdleSeedingLimitSpinBox->value();
 
-        settings->setDownloadQueueEnabled(mMaximumActiveDownloadsCheckBox->isChecked());
-        settings->setDownloadQueueSize(mMaximumActiveDownloadsSpinBox->value());
-        settings->setSeedQueueEnabled(mMaximumActiveUploadsCheckBox->isChecked());
-        settings->setSeedQueueSize(mMaximumActiveUploadsSpinBox->value());
-        settings->setIdleQueueLimited(mIdleQueueLimitCheckBox->isChecked());
-        settings->setIdleQueueLimit(mIdleQueueLimitSpinBox->value());
+        data.downloadQueueEnabled = mMaximumActiveDownloadsCheckBox->isChecked();
+        data.downloadQueueSize = mMaximumActiveDownloadsSpinBox->value();
+        data.seedQueueEnabled = mMaximumActiveUploadsCheckBox->isChecked();
+        data.seedQueueSize = mMaximumActiveUploadsSpinBox->value();
+        data.idleQueueLimited = mIdleQueueLimitCheckBox->isChecked();
+        data.idleQueueLimit = mIdleQueueLimitSpinBox->value();
 
-        settings->setDownloadSpeedLimited(mDownloadSpeedLimitCheckBox->isChecked());
-        settings->setDownloadSpeedLimit(mDownloadSpeedLimitSpinBox->value());
-        settings->setUploadSpeedLimited(mUploadSpeedLimitCheckBox->isChecked());
-        settings->setUploadSpeedLimit(mUploadSpeedLimitSpinBox->value());
-        settings->setAlternativeSpeedLimitsEnabled(mEnableAlternativeSpeedLimitsGroupBox->isChecked());
-        settings->setAlternativeDownloadSpeedLimit(mAlternativeDownloadSpeedLimitSpinBox->value());
-        settings->setAlternativeUploadSpeedLimit(mAlternativeUploadSpeedLimitSpinBox->value());
-        settings->setAlternativeSpeedLimitsScheduled(mLimitScheduleGroupBox->isChecked());
-        settings->setAlternativeSpeedLimitsBeginTime(mLimitScheduleBeginTimeEdit->time());
-        settings->setAlternativeSpeedLimitsEndTime(mLimitScheduleEndTimeEdit->time());
-
-        settings->setAlternativeSpeedLimitsDays(
-            static_cast<ServerSettingsData::AlternativeSpeedLimitsDays>(
-                mLimitScheduleDaysComboBox->currentData().toInt()
-            )
+        data.downloadSpeedLimited = mDownloadSpeedLimitCheckBox->isChecked();
+        data.downloadSpeedLimit = mDownloadSpeedLimitSpinBox->value();
+        data.uploadSpeedLimited = mUploadSpeedLimitCheckBox->isChecked();
+        data.uploadSpeedLimit = mUploadSpeedLimitSpinBox->value();
+        data.alternativeSpeedLimitsEnabled = mEnableAlternativeSpeedLimitsGroupBox->isChecked();
+        data.alternativeDownloadSpeedLimit = mAlternativeDownloadSpeedLimitSpinBox->value();
+        data.alternativeUploadSpeedLimit = mAlternativeUploadSpeedLimitSpinBox->value();
+        data.alternativeSpeedLimitsScheduled = mLimitScheduleGroupBox->isChecked();
+        data.alternativeSpeedLimitsBeginTime = mLimitScheduleBeginTimeEdit->time();
+        data.alternativeSpeedLimitsEndTime = mLimitScheduleEndTimeEdit->time();
+        data.alternativeSpeedLimitsDays = static_cast<ServerSettingsData::AlternativeSpeedLimitsDays>(
+            mLimitScheduleDaysComboBox->currentData().toInt()
         );
+        data.peerPort = mPeerPortSpinBox->value();
+        data.randomPortEnabled = mRandomPortCheckBox->isChecked();
+        data.portForwardingEnabled = mPortForwardingCheckBox->isChecked();
+        data.encryptionMode = encryptionModeFromComboBoxItem(mEncryptionComboBox->currentIndex());
+        data.utpEnabled = mUtpCheckBox->isChecked();
+        data.pexEnabled = mPexCheckBox->isChecked();
+        data.dhtEnabled = mDhtCheckBox->isChecked();
+        data.lpdEnabled = mLpdCheckBox->isChecked();
+        data.maximumPeersPerTorrent = mTorrentPeerLimitSpinBox->value();
+        data.maximumPeersGlobally = mGlobalPeerLimitSpinBox->value();
 
-        settings->setPeerPort(mPeerPortSpinBox->value());
-        settings->setRandomPortEnabled(mRandomPortCheckBox->isChecked());
-        settings->setPortForwardingEnabled(mPortForwardingCheckBox->isChecked());
-        settings->setEncryptionMode(encryptionModeFromComboBoxItem(mEncryptionComboBox->currentIndex()));
-        settings->setUtpEnabled(mUtpCheckBox->isChecked());
-        settings->setPexEnabled(mPexCheckBox->isChecked());
-        settings->setDhtEnabled(mDhtCheckBox->isChecked());
-        settings->setLpdEnabled(mLpdCheckBox->isChecked());
-        settings->setMaximumPeersPerTorrent(mTorrentPeerLimitSpinBox->value());
-        settings->setMaximumPeersGlobally(mGlobalPeerLimitSpinBox->value());
-
-        settings->save();
-        settings->setSaveOnSet(true);
+        settings->save(std::move(data));
 
         QDialog::accept();
     }

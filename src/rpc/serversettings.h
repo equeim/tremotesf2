@@ -107,53 +107,10 @@ namespace tremotesf {
     public:
         explicit ServerSettings(Rpc* rpc = nullptr, QObject* parent = nullptr);
 
-        void setDownloadDirectory(const QString& directory);
-        void setStartAddedTorrents(bool start);
-        void setTrashTorrentFiles(bool trash);
-        void setRenameIncompleteFiles(bool rename);
-        void setIncompleteDirectoryEnabled(bool enabled);
-        void setIncompleteDirectory(const QString& directory);
-
-        void setRatioLimited(bool limited);
-        void setRatioLimit(double limit);
-        void setIdleSeedingLimited(bool limited);
-        void setIdleSeedingLimit(int limit);
-
-        void setDownloadQueueEnabled(bool enabled);
-        void setDownloadQueueSize(int size);
-        void setSeedQueueEnabled(bool enabled);
-        void setSeedQueueSize(int size);
-        void setIdleQueueLimited(bool limited);
-        void setIdleQueueLimit(int limit);
-
-        void setDownloadSpeedLimited(bool limited);
-        void setDownloadSpeedLimit(int limit);
-        void setUploadSpeedLimited(bool limited);
-        void setUploadSpeedLimit(int limit);
         void setAlternativeSpeedLimitsEnabled(bool enabled);
-        void setAlternativeDownloadSpeedLimit(int limit); // kB/s
-        void setAlternativeUploadSpeedLimit(int limit);
-        void setAlternativeSpeedLimitsScheduled(bool scheduled);
-        void setAlternativeSpeedLimitsBeginTime(QTime time);
-        void setAlternativeSpeedLimitsEndTime(QTime time);
-        void setAlternativeSpeedLimitsDays(ServerSettingsData::AlternativeSpeedLimitsDays days);
-
-        void setPeerPort(int port);
-        void setRandomPortEnabled(bool enabled);
-        void setPortForwardingEnabled(bool enabled);
-        void setEncryptionMode(ServerSettingsData::EncryptionMode mode);
-        void setUtpEnabled(bool enabled);
-        void setPexEnabled(bool enabled);
-        void setDhtEnabled(bool enabled);
-        void setLpdEnabled(bool enabled);
-        void setMaximumPeersPerTorrent(int peers);
-        void setMaximumPeersGlobally(int peers);
-
-        [[nodiscard]] bool saveOnSet() const;
-        void setSaveOnSet(bool save);
 
         void update(const QJsonObject& serverSettings);
-        void save() const;
+        void save(ServerSettingsData data);
 
         [[nodiscard]] const ServerSettingsData& data() const { return mData; };
 
@@ -162,7 +119,6 @@ namespace tremotesf {
     private:
         Rpc* mRpc;
         ServerSettingsData mData;
-        bool mSaveOnSet;
 
     signals:
         void changed();
