@@ -5,6 +5,8 @@
 #ifndef TREMOTESF_RPC_SERVERSETTINGS_H
 #define TREMOTESF_RPC_SERVERSETTINGS_H
 
+#include <optional>
+
 #include <QObject>
 #include <QTime>
 
@@ -101,6 +103,49 @@ namespace tremotesf {
         int maximumPeersGlobally = 0;
     };
 
+    struct ServerSettingsToSave {
+        std::optional<QString> downloadDirectory;
+        std::optional<bool> startAddedTorrents;
+        std::optional<bool> renameIncompleteFiles;
+        std::optional<bool> incompleteDirectoryEnabled;
+        std::optional<QString> incompleteDirectory;
+
+        std::optional<bool> ratioLimited;
+        std::optional<double> ratioLimit;
+        std::optional<bool> idleSeedingLimited;
+        std::optional<int> idleSeedingLimit;
+
+        std::optional<bool> downloadQueueEnabled;
+        std::optional<int> downloadQueueSize;
+        std::optional<bool> seedQueueEnabled;
+        std::optional<int> seedQueueSize;
+        std::optional<bool> idleQueueLimited;
+        std::optional<int> idleQueueLimit;
+
+        std::optional<bool> downloadSpeedLimited;
+        std::optional<int> downloadSpeedLimit;
+        std::optional<bool> uploadSpeedLimited;
+        std::optional<int> uploadSpeedLimit;
+        std::optional<bool> alternativeSpeedLimitsEnabled;
+        std::optional<int> alternativeDownloadSpeedLimit;
+        std::optional<int> alternativeUploadSpeedLimit;
+        std::optional<bool> alternativeSpeedLimitsScheduled;
+        std::optional<QTime> alternativeSpeedLimitsBeginTime;
+        std::optional<QTime> alternativeSpeedLimitsEndTime;
+        std::optional<ServerSettingsData::AlternativeSpeedLimitsDays> alternativeSpeedLimitsDays;
+
+        std::optional<int> peerPort;
+        std::optional<bool> randomPortEnabled;
+        std::optional<bool> portForwardingEnabled;
+        std::optional<ServerSettingsData::EncryptionMode> encryptionMode;
+        std::optional<bool> utpEnabled;
+        std::optional<bool> pexEnabled;
+        std::optional<bool> dhtEnabled;
+        std::optional<bool> lpdEnabled;
+        std::optional<int> maximumPeersPerTorrent;
+        std::optional<int> maximumPeersGlobally;
+    };
+
     class ServerSettings final : public QObject {
         Q_OBJECT
 
@@ -110,7 +155,7 @@ namespace tremotesf {
         void setAlternativeSpeedLimitsEnabled(bool enabled);
 
         void update(const QJsonObject& serverSettings);
-        void save(ServerSettingsData data);
+        void save(ServerSettingsToSave changes);
 
         [[nodiscard]] const ServerSettingsData& data() const { return mData; };
 

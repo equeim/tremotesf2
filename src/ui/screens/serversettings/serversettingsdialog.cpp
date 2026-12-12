@@ -83,54 +83,7 @@ namespace tremotesf {
     }
 
     void ServerSettingsDialog::accept() {
-        ServerSettings* settings = mRpc->serverSettings();
-
-        auto data = settings->data();
-
-        data.downloadDirectory = mDownloadDirectoryWidget->path();
-        data.startAddedTorrents = mStartAddedTorrentsCheckBox->isChecked();
-        data.renameIncompleteFiles = mIncompleteFilesCheckBox->isChecked();
-        data.incompleteDirectoryEnabled = mIncompleteDirectoryCheckBox->isChecked();
-        data.incompleteDirectory = mIncompleteDirectoryWidget->path();
-
-        data.ratioLimited = mRatioLimitCheckBox->isChecked();
-        data.ratioLimit = mRatioLimitSpinBox->value();
-        data.idleSeedingLimited = mIdleSeedingLimitCheckBox->isChecked();
-        data.idleSeedingLimit = mIdleSeedingLimitSpinBox->value();
-
-        data.downloadQueueEnabled = mMaximumActiveDownloadsCheckBox->isChecked();
-        data.downloadQueueSize = mMaximumActiveDownloadsSpinBox->value();
-        data.seedQueueEnabled = mMaximumActiveUploadsCheckBox->isChecked();
-        data.seedQueueSize = mMaximumActiveUploadsSpinBox->value();
-        data.idleQueueLimited = mIdleQueueLimitCheckBox->isChecked();
-        data.idleQueueLimit = mIdleQueueLimitSpinBox->value();
-
-        data.downloadSpeedLimited = mDownloadSpeedLimitCheckBox->isChecked();
-        data.downloadSpeedLimit = mDownloadSpeedLimitSpinBox->value();
-        data.uploadSpeedLimited = mUploadSpeedLimitCheckBox->isChecked();
-        data.uploadSpeedLimit = mUploadSpeedLimitSpinBox->value();
-        data.alternativeSpeedLimitsEnabled = mEnableAlternativeSpeedLimitsGroupBox->isChecked();
-        data.alternativeDownloadSpeedLimit = mAlternativeDownloadSpeedLimitSpinBox->value();
-        data.alternativeUploadSpeedLimit = mAlternativeUploadSpeedLimitSpinBox->value();
-        data.alternativeSpeedLimitsScheduled = mLimitScheduleGroupBox->isChecked();
-        data.alternativeSpeedLimitsBeginTime = mLimitScheduleBeginTimeEdit->time();
-        data.alternativeSpeedLimitsEndTime = mLimitScheduleEndTimeEdit->time();
-        data.alternativeSpeedLimitsDays = static_cast<ServerSettingsData::AlternativeSpeedLimitsDays>(
-            mLimitScheduleDaysComboBox->currentData().toInt()
-        );
-        data.peerPort = mPeerPortSpinBox->value();
-        data.randomPortEnabled = mRandomPortCheckBox->isChecked();
-        data.portForwardingEnabled = mPortForwardingCheckBox->isChecked();
-        data.encryptionMode = encryptionModeFromComboBoxItem(mEncryptionComboBox->currentIndex());
-        data.utpEnabled = mUtpCheckBox->isChecked();
-        data.pexEnabled = mPexCheckBox->isChecked();
-        data.dhtEnabled = mDhtCheckBox->isChecked();
-        data.lpdEnabled = mLpdCheckBox->isChecked();
-        data.maximumPeersPerTorrent = mTorrentPeerLimitSpinBox->value();
-        data.maximumPeersGlobally = mGlobalPeerLimitSpinBox->value();
-
-        settings->save(std::move(data));
-
+        mRpc->serverSettings()->save(std::move(mChanges));
         QDialog::accept();
     }
 
@@ -166,10 +119,18 @@ namespace tremotesf {
 
         mDownloadDirectoryWidget = new RemoteDirectorySelectionWidget(this);
         mDownloadDirectoryWidget->setup({}, mRpc);
+        QObject::connect(mDownloadDirectoryWidget, &RemoteDirectorySelectionWidget::pathChanged, this, [this] {
+            if (mLoadingSettings) return;
+            mChanges.downloadDirectory = mDownloadDirectoryWidget->path();
+        });
         downloadingPageLayout->addRow(qApp->translate("tremotesf", "Download directory:"), mDownloadDirectoryWidget);
 
         //: Check box label
         mStartAddedTorrentsCheckBox = new QCheckBox(qApp->translate("tremotesf", "Start added torrents"), this);
+        QObject::connect(mStartAddedTorrentsCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
+            if (mLoadingSettings) return;
+            mChanges.startAddedTorrents = checked;
+        });
         downloadingPageLayout->addRow(mStartAddedTorrentsCheckBox);
 
         /*mTrashTorrentFilesCheckBox = new QCheckBox(qApp->translate("tremotesf", "Trash .torrent files"), this);
@@ -180,10 +141,18 @@ namespace tremotesf {
             qApp->translate("tremotesf", "Append \".part\" to names of incomplete files"),
             this
         );
+        QObject::connect(mIncompleteFilesCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
+            if (mLoadingSettings) return;
+            mChanges.renameIncompleteFiles = checked;
+        });
         downloadingPageLayout->addRow(mIncompleteFilesCheckBox);
 
         mIncompleteDirectoryCheckBox =
             new QCheckBox(qApp->translate("tremotesf", "Directory for incomplete files:"), this);
+        QObject::connect(mIncompleteDirectoryCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
+            if (mLoadingSettings) return;
+            mChanges.incompleteDirectoryEnabled = checked;
+        });
         downloadingPageLayout->addRow(mIncompleteDirectoryCheckBox);
 
         auto incompleteDirectoryWidgetLayout = new QHBoxLayout();
@@ -191,6 +160,10 @@ namespace tremotesf {
         mIncompleteDirectoryWidget = new RemoteDirectorySelectionWidget(this);
         mIncompleteDirectoryWidget->setup({}, mRpc);
         mIncompleteDirectoryWidget->setEnabled(false);
+        QObject::connect(mIncompleteDirectoryWidget, &RemoteDirectorySelectionWidget::pathChanged, this, [this] {
+            if (mLoadingSettings) return;
+            mChanges.incompleteDirectory = mIncompleteDirectoryWidget->path();
+        });
         QObject::connect(
             mIncompleteDirectoryCheckBox,
             &QCheckBox::toggled,
@@ -213,15 +186,27 @@ namespace tremotesf {
         auto seedingPageLayout = new QGridLayout(mSeedingPageWidget);
 
         mRatioLimitCheckBox = new QCheckBox(qApp->translate("tremotesf", "Stop seeding at ratio:"), this);
+        QObject::connect(mRatioLimitCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
+            if (mLoadingSettings) return;
+            mChanges.ratioLimited = checked;
+        });
         seedingPageLayout->addWidget(mRatioLimitCheckBox, 0, 0, 1, 2, Qt::AlignTop);
 
         mRatioLimitSpinBox = new QDoubleSpinBox(this);
         mRatioLimitSpinBox->setEnabled(false);
         setSpinBoxLimits(mRatioLimitSpinBox, nonNegativeDecimalsRange);
+        QObject::connect(mRatioLimitSpinBox, &QDoubleSpinBox::valueChanged, this, [this](double value) {
+            if (mLoadingSettings) return;
+            mChanges.ratioLimit = value;
+        });
         QObject::connect(mRatioLimitCheckBox, &QCheckBox::toggled, mRatioLimitSpinBox, &QSpinBox::setEnabled);
         seedingPageLayout->addWidget(mRatioLimitSpinBox, 1, 1, Qt::AlignTop);
 
         mIdleSeedingLimitCheckBox = new QCheckBox(qApp->translate("tremotesf", "Stop seeding if idle for:"), this);
+        QObject::connect(mIdleSeedingLimitCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
+            if (mLoadingSettings) return;
+            mChanges.idleSeedingLimited = checked;
+        });
         seedingPageLayout->addWidget(mIdleSeedingLimitCheckBox, 2, 0, 1, 2, Qt::AlignTop);
 
         mIdleSeedingLimitSpinBox = new QSpinBox(this);
@@ -229,6 +214,10 @@ namespace tremotesf {
         setSpinBoxLimits(mIdleSeedingLimitSpinBox, minutesRange);
         //: Suffix that is added to input field with number of minuts, e.g. "5 min"
         mIdleSeedingLimitSpinBox->setSuffix(qApp->translate("tremotesf", " min"));
+        QObject::connect(mIdleSeedingLimitSpinBox, &QSpinBox::valueChanged, this, [this](int value) {
+            if (mLoadingSettings) return;
+            mChanges.idleSeedingLimit = value;
+        });
         QObject::connect(
             mIdleSeedingLimitCheckBox,
             &QCheckBox::toggled,
@@ -254,11 +243,19 @@ namespace tremotesf {
 
         mMaximumActiveDownloadsCheckBox =
             new QCheckBox(qApp->translate("tremotesf", "Maximum active downloads:"), this);
+        QObject::connect(mMaximumActiveDownloadsCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
+            if (mLoadingSettings) return;
+            mChanges.downloadQueueEnabled = checked;
+        });
         queuePageLayout->addWidget(mMaximumActiveDownloadsCheckBox, 0, 0, 1, 2, Qt::AlignTop);
 
         mMaximumActiveDownloadsSpinBox = new QSpinBox(this);
         mMaximumActiveDownloadsSpinBox->setEnabled(false);
         setSpinBoxLimits(mMaximumActiveDownloadsSpinBox, nonNegativeIntegersRange);
+        QObject::connect(mMaximumActiveDownloadsSpinBox, &QSpinBox::valueChanged, this, [this](int value) {
+            if (mLoadingSettings) return;
+            mChanges.downloadQueueSize = value;
+        });
         QObject::connect(
             mMaximumActiveDownloadsCheckBox,
             &QCheckBox::toggled,
@@ -268,11 +265,19 @@ namespace tremotesf {
         queuePageLayout->addWidget(mMaximumActiveDownloadsSpinBox, 1, 1, Qt::AlignTop);
 
         mMaximumActiveUploadsCheckBox = new QCheckBox(qApp->translate("tremotesf", "Maximum active uploads:"), this);
+        QObject::connect(mMaximumActiveUploadsCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
+            if (mLoadingSettings) return;
+            mChanges.seedQueueEnabled = checked;
+        });
         queuePageLayout->addWidget(mMaximumActiveUploadsCheckBox, 2, 0, 1, 2, Qt::AlignTop);
 
         mMaximumActiveUploadsSpinBox = new QSpinBox(this);
         mMaximumActiveUploadsSpinBox->setEnabled(false);
         setSpinBoxLimits(mMaximumActiveUploadsSpinBox, nonNegativeIntegersRange);
+        QObject::connect(mMaximumActiveUploadsSpinBox, &QSpinBox::valueChanged, this, [this](int value) {
+            if (mLoadingSettings) return;
+            mChanges.seedQueueSize = value;
+        });
         QObject::connect(
             mMaximumActiveUploadsCheckBox,
             &QCheckBox::toggled,
@@ -283,6 +288,10 @@ namespace tremotesf {
 
         mIdleQueueLimitCheckBox =
             new QCheckBox(qApp->translate("tremotesf", "Ignore queue position if idle for:"), this);
+        QObject::connect(mIdleQueueLimitCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
+            if (mLoadingSettings) return;
+            mChanges.idleQueueLimited = checked;
+        });
         queuePageLayout->addWidget(mIdleQueueLimitCheckBox, 4, 0, 1, 2, Qt::AlignTop);
 
         mIdleQueueLimitSpinBox = new QSpinBox(this);
@@ -290,6 +299,10 @@ namespace tremotesf {
         setSpinBoxLimits(mIdleQueueLimitSpinBox, minutesRange);
         //: Suffix that is added to input field with number of minuts, e.g. "5 min"
         mIdleQueueLimitSpinBox->setSuffix(qApp->translate("tremotesf", " min"));
+        QObject::connect(mIdleQueueLimitSpinBox, &QSpinBox::valueChanged, this, [this](int value) {
+            if (mLoadingSettings) return;
+            mChanges.idleQueueLimit = value;
+        });
         QObject::connect(mIdleQueueLimitCheckBox, &QCheckBox::toggled, mIdleQueueLimitSpinBox, &QSpinBox::setEnabled);
         queuePageLayout->addWidget(mIdleQueueLimitSpinBox, 5, 1, Qt::AlignTop);
 
@@ -317,12 +330,20 @@ namespace tremotesf {
 
         //: Download speed limit input field label
         mDownloadSpeedLimitCheckBox = new QCheckBox(qApp->translate("tremotesf", "Download:"), this);
+        QObject::connect(mDownloadSpeedLimitCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
+            if (mLoadingSettings) return;
+            mChanges.downloadSpeedLimited = checked;
+        });
         speedLimitsGroupBoxLayout->addWidget(mDownloadSpeedLimitCheckBox, 0, 0, 1, 2);
 
         mDownloadSpeedLimitSpinBox = new QSpinBox(this);
         mDownloadSpeedLimitSpinBox->setEnabled(false);
         setSpinBoxLimits(mDownloadSpeedLimitSpinBox, speedLimitKbpsRange);
         mDownloadSpeedLimitSpinBox->setSuffix(suffix);
+        QObject::connect(mDownloadSpeedLimitSpinBox, &QSpinBox::valueChanged, this, [this](int value) {
+            if (mLoadingSettings) return;
+            mChanges.downloadSpeedLimit = value;
+        });
         QObject::connect(
             mDownloadSpeedLimitCheckBox,
             &QCheckBox::toggled,
@@ -333,12 +354,20 @@ namespace tremotesf {
 
         //: Upload speed limit input field label
         mUploadSpeedLimitCheckBox = new QCheckBox(qApp->translate("tremotesf", "Upload:"), this);
+        QObject::connect(mUploadSpeedLimitCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
+            if (mLoadingSettings) return;
+            mChanges.uploadSpeedLimited = checked;
+        });
         speedLimitsGroupBoxLayout->addWidget(mUploadSpeedLimitCheckBox, 2, 0, 1, 2);
 
         mUploadSpeedLimitSpinBox = new QSpinBox(this);
         mUploadSpeedLimitSpinBox->setEnabled(false);
         setSpinBoxLimits(mUploadSpeedLimitSpinBox, speedLimitKbpsRange);
         mUploadSpeedLimitSpinBox->setSuffix(suffix);
+        QObject::connect(mUploadSpeedLimitSpinBox, &QSpinBox::valueChanged, this, [this](int value) {
+            if (mLoadingSettings) return;
+            mChanges.uploadSpeedLimit = value;
+        });
         QObject::connect(
             mUploadSpeedLimitCheckBox,
             &QCheckBox::toggled,
@@ -358,12 +387,20 @@ namespace tremotesf {
         //: Check box label
         mEnableAlternativeSpeedLimitsGroupBox = new QGroupBox(qApp->translate("tremotesf", "Enable"), this);
         mEnableAlternativeSpeedLimitsGroupBox->setCheckable(true);
+        QObject::connect(mEnableAlternativeSpeedLimitsGroupBox, &QGroupBox::toggled, this, [this](bool checked) {
+            if (mLoadingSettings) return;
+            mChanges.alternativeSpeedLimitsEnabled = checked;
+        });
         auto enableAlternativeLimitsGroupBoxLayout = new QFormLayout(mEnableAlternativeSpeedLimitsGroupBox);
         enableAlternativeLimitsGroupBoxLayout->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
 
         mAlternativeDownloadSpeedLimitSpinBox = new QSpinBox(this);
         setSpinBoxLimits(mAlternativeDownloadSpeedLimitSpinBox, speedLimitKbpsRange);
         mAlternativeDownloadSpeedLimitSpinBox->setSuffix(suffix);
+        QObject::connect(mAlternativeDownloadSpeedLimitSpinBox, &QSpinBox::valueChanged, this, [this](int value) {
+            if (mLoadingSettings) return;
+            mChanges.alternativeDownloadSpeedLimit = value;
+        });
         enableAlternativeLimitsGroupBoxLayout->addRow(
             //: Download speed limit input field label
             qApp->translate("tremotesf", "Download:"),
@@ -372,6 +409,10 @@ namespace tremotesf {
         mAlternativeUploadSpeedLimitSpinBox = new QSpinBox(this);
         setSpinBoxLimits(mAlternativeUploadSpeedLimitSpinBox, speedLimitKbpsRange);
         mAlternativeUploadSpeedLimitSpinBox->setSuffix(suffix);
+        QObject::connect(mAlternativeUploadSpeedLimitSpinBox, &QSpinBox::valueChanged, this, [this](int value) {
+            if (mLoadingSettings) return;
+            mChanges.alternativeUploadSpeedLimit = value;
+        });
         enableAlternativeLimitsGroupBoxLayout->addRow(
             //: Upload speed limit input field label
             qApp->translate("tremotesf", "Upload:"),
@@ -383,16 +424,28 @@ namespace tremotesf {
         //: Title of alternative speed limit scheduling section
         mLimitScheduleGroupBox = new QGroupBox(qApp->translate("tremotesf", "Scheduled"), this);
         mLimitScheduleGroupBox->setCheckable(true);
+        QObject::connect(mLimitScheduleGroupBox, &QGroupBox::toggled, this, [this](bool checked) {
+            if (mLoadingSettings) return;
+            mChanges.alternativeSpeedLimitsScheduled = checked;
+        });
         auto scheduleGroupBoxLayout = new QFormLayout(mLimitScheduleGroupBox);
         scheduleGroupBoxLayout->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
 
         auto scheduleTimeLayout = new QHBoxLayout();
         scheduleGroupBoxLayout->addRow(scheduleTimeLayout);
         mLimitScheduleBeginTimeEdit = new QTimeEdit(this);
+        QObject::connect(mLimitScheduleBeginTimeEdit, &QTimeEdit::timeChanged, this, [this](QTime time) {
+            if (mLoadingSettings) return;
+            mChanges.alternativeSpeedLimitsBeginTime = time;
+        });
         scheduleTimeLayout->addWidget(mLimitScheduleBeginTimeEdit, 1);
         //: Separates time range input fields. E.g. "to" inside "1:00 AM to 5:00 AM"
         scheduleTimeLayout->addWidget(new QLabel(qApp->translate("tremotesf", "to")));
         mLimitScheduleEndTimeEdit = new QTimeEdit(this);
+        QObject::connect(mLimitScheduleEndTimeEdit, &QTimeEdit::timeChanged, this, [this](QTime time) {
+            if (mLoadingSettings) return;
+            mChanges.alternativeSpeedLimitsEndTime = time;
+        });
         scheduleTimeLayout->addWidget(mLimitScheduleEndTimeEdit, 1);
 
         mLimitScheduleDaysComboBox = new QComboBox(this);
@@ -447,6 +500,11 @@ namespace tremotesf {
             }
         }
 
+        QObject::connect(mLimitScheduleDaysComboBox, &QComboBox::currentIndexChanged, this, [this](int index) {
+            if (mLoadingSettings) return;
+            mChanges.alternativeSpeedLimitsDays =
+                mLimitScheduleDaysComboBox->itemData(index).value<ServerSettingsData::AlternativeSpeedLimitsDays>();
+        });
         scheduleGroupBoxLayout->addRow(qApp->translate("tremotesf", "Days:"), mLimitScheduleDaysComboBox);
 
         alternativeSpeedLimitsGroupBoxLayout->addWidget(mLimitScheduleGroupBox);
@@ -477,14 +535,26 @@ namespace tremotesf {
 
         mPeerPortSpinBox = new QSpinBox(this);
         setSpinBoxLimits(mPeerPortSpinBox, portsRange);
+        QObject::connect(mPeerPortSpinBox, &QSpinBox::valueChanged, this, [this](int value) {
+            if (mLoadingSettings) return;
+            mChanges.peerPort = value;
+        });
         connectionGroupBoxLayout->addRow(qApp->translate("tremotesf", "Peer port:"), mPeerPortSpinBox);
 
         //: Check box label
         mRandomPortCheckBox = new QCheckBox(qApp->translate("tremotesf", "Random port on Transmission start"), this);
+        QObject::connect(mRandomPortCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
+            if (mLoadingSettings) return;
+            mChanges.randomPortEnabled = checked;
+        });
         connectionGroupBoxLayout->addRow(mRandomPortCheckBox);
 
         //: Check box label
         mPortForwardingCheckBox = new QCheckBox(qApp->translate("tremotesf", "Enable port forwarding"));
+        QObject::connect(mPortForwardingCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
+            if (mLoadingSettings) return;
+            mChanges.portForwardingEnabled = checked;
+        });
         connectionGroupBoxLayout->addRow(mPortForwardingCheckBox);
 
         mEncryptionComboBox = new QComboBox();
@@ -505,22 +575,42 @@ namespace tremotesf {
             }
         }
 
+        QObject::connect(mEncryptionComboBox, &QComboBox::currentIndexChanged, this, [this](int index) {
+            if (mLoadingSettings) return;
+            mChanges.encryptionMode = encryptionModeFromComboBoxItem(index);
+        });
         connectionGroupBoxLayout->addRow(qApp->translate("tremotesf", "Encryption:"), mEncryptionComboBox);
 
         //: Check box label
         mUtpCheckBox = new QCheckBox(qApp->translate("tremotesf", "Enable μTP (Micro Transport Protocol)"), this);
+        QObject::connect(mUtpCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
+            if (mLoadingSettings) return;
+            mChanges.utpEnabled = checked;
+        });
         connectionGroupBoxLayout->addRow(mUtpCheckBox);
 
         //: Check box label
         mPexCheckBox = new QCheckBox(qApp->translate("tremotesf", "Enable PEX (Peer exchange)"), this);
+        QObject::connect(mPexCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
+            if (mLoadingSettings) return;
+            mChanges.pexEnabled = checked;
+        });
         connectionGroupBoxLayout->addRow(mPexCheckBox);
 
         //: Check box label
         mDhtCheckBox = new QCheckBox(qApp->translate("tremotesf", "Enable DHT"), this);
+        QObject::connect(mDhtCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
+            if (mLoadingSettings) return;
+            mChanges.dhtEnabled = checked;
+        });
         connectionGroupBoxLayout->addRow(mDhtCheckBox);
 
         //: Check box label
         mLpdCheckBox = new QCheckBox(qApp->translate("tremotesf", "Enable local peer discovery"), this);
+        QObject::connect(mLpdCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
+            if (mLoadingSettings) return;
+            mChanges.lpdEnabled = checked;
+        });
         connectionGroupBoxLayout->addRow(mLpdCheckBox);
 
         networkPageLayout->addWidget(connectionGroupBox);
@@ -531,6 +621,10 @@ namespace tremotesf {
 
         mTorrentPeerLimitSpinBox = new QSpinBox(this);
         setSpinBoxLimits(mTorrentPeerLimitSpinBox, peersLimitRange);
+        QObject::connect(mTorrentPeerLimitSpinBox, &QSpinBox::valueChanged, this, [this](int value) {
+            if (mLoadingSettings) return;
+            mChanges.maximumPeersPerTorrent = value;
+        });
         peerLimitsGroupBoxLayout->addRow(
             qApp->translate("tremotesf", "Maximum peers per torrent:"),
             mTorrentPeerLimitSpinBox
@@ -538,6 +632,10 @@ namespace tremotesf {
 
         mGlobalPeerLimitSpinBox = new QSpinBox(this);
         setSpinBoxLimits(mGlobalPeerLimitSpinBox, peersLimitRange);
+        QObject::connect(mGlobalPeerLimitSpinBox, &QSpinBox::valueChanged, this, [this](int value) {
+            if (mLoadingSettings) return;
+            mChanges.maximumPeersGlobally = value;
+        });
         peerLimitsGroupBoxLayout->addRow(
             qApp->translate("tremotesf", "Maximum peers globally:"),
             mGlobalPeerLimitSpinBox
@@ -560,6 +658,7 @@ namespace tremotesf {
     }
 
     void ServerSettingsDialog::loadSettings() {
+        mLoadingSettings = true;
         const ServerSettings* settings = mRpc->serverSettings();
 
         mDownloadDirectoryWidget->resetPath(settings->data().downloadDirectory);
@@ -613,5 +712,7 @@ namespace tremotesf {
         mLpdCheckBox->setChecked(settings->data().lpdEnabled);
         mTorrentPeerLimitSpinBox->setValue(settings->data().maximumPeersPerTorrent);
         mGlobalPeerLimitSpinBox->setValue(settings->data().maximumPeersGlobally);
+        mChanges = {};
+        mLoadingSettings = false;
     }
 }
