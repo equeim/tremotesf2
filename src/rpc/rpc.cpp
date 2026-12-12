@@ -484,7 +484,7 @@ namespace tremotesf {
     }
 
     void Rpc::setSessionProperties(QJsonObject properties) {
-        mBackgroundRequestsCoroutineScope.launch(postRequest("session-set"_L1, std::move(properties), false));
+        mBackgroundRequestsCoroutineScope.launch(postRequest("session-set"_L1, std::move(properties)));
     }
 
     void Rpc::setTorrentProperty(int id, QString property, QJsonValue value, bool updateIfSuccessful) {
