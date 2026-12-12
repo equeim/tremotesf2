@@ -223,51 +223,170 @@ namespace tremotesf {
         }
     }
 
-    void ServerSettings::save(ServerSettingsData data) {
-        mData = std::move(data);
-        mRpc->setSessionProperties(
-            {{downloadDirectoryKey, mData.downloadDirectory},
-             {trashTorrentFilesKey, mData.trashTorrentFiles},
-             {startAddedTorrentsKey, mData.startAddedTorrents},
-             {renameIncompleteFilesKey, mData.renameIncompleteFiles},
-             {incompleteDirectoryEnabledKey, mData.incompleteDirectoryEnabled},
-             {incompleteDirectoryKey, mData.incompleteDirectory},
+    void ServerSettings::save(ServerSettingsToSave changes) {
+        QJsonObject properties{};
 
-             {ratioLimitedKey, mData.ratioLimited},
-             {ratioLimitKey, mData.ratioLimit},
-             {idleSeedingLimitedKey, mData.idleSeedingLimited},
-             {idleSeedingLimitKey, mData.idleSeedingLimit},
+        if (changes.downloadDirectory) {
+            mData.downloadDirectory = std::move(*changes.downloadDirectory);
+            properties.insert(downloadDirectoryKey, mData.downloadDirectory);
+        }
+        if (changes.startAddedTorrents) {
+            mData.startAddedTorrents = *changes.startAddedTorrents;
+            properties.insert(startAddedTorrentsKey, mData.startAddedTorrents);
+        }
+        if (changes.renameIncompleteFiles) {
+            mData.renameIncompleteFiles = *changes.renameIncompleteFiles;
+            properties.insert(renameIncompleteFilesKey, mData.renameIncompleteFiles);
+        }
+        if (changes.incompleteDirectoryEnabled) {
+            mData.incompleteDirectoryEnabled = *changes.incompleteDirectoryEnabled;
+            properties.insert(incompleteDirectoryEnabledKey, mData.incompleteDirectoryEnabled);
+        }
+        if (changes.incompleteDirectory) {
+            mData.incompleteDirectory = std::move(*changes.incompleteDirectory);
+            properties.insert(incompleteDirectoryKey, mData.incompleteDirectory);
+        }
 
-             {downloadQueueEnabledKey, mData.downloadQueueEnabled},
-             {downloadQueueSizeKey, mData.downloadQueueSize},
-             {seedQueueEnabledKey, mData.seedQueueEnabled},
-             {seedQueueSizeKey, mData.seedQueueSize},
-             {idleQueueLimitedKey, mData.idleQueueLimited},
-             {idleQueueLimitKey, mData.idleQueueLimit},
+        if (changes.ratioLimited) {
+            mData.ratioLimited = *changes.ratioLimited;
+            properties.insert(ratioLimitedKey, mData.ratioLimited);
+        }
+        if (changes.ratioLimit) {
+            mData.ratioLimit = *changes.ratioLimit;
+            properties.insert(ratioLimitKey, mData.ratioLimit);
+        }
+        if (changes.idleSeedingLimited) {
+            mData.idleSeedingLimited = *changes.idleSeedingLimited;
+            properties.insert(idleSeedingLimitedKey, mData.idleSeedingLimited);
+        }
+        if (changes.idleSeedingLimit) {
+            mData.idleSeedingLimit = *changes.idleSeedingLimit;
+            properties.insert(idleSeedingLimitKey, mData.idleSeedingLimit);
+        }
 
-             {downloadSpeedLimitedKey, mData.downloadSpeedLimited},
-             {downloadSpeedLimitKey, mData.downloadSpeedLimit},
-             {uploadSpeedLimitedKey, mData.uploadSpeedLimited},
-             {uploadSpeedLimitKey, mData.uploadSpeedLimit},
-             {alternativeSpeedLimitsEnabledKey, mData.alternativeSpeedLimitsEnabled},
-             {alternativeDownloadSpeedLimitKey, mData.alternativeDownloadSpeedLimit},
-             {alternativeUploadSpeedLimitKey, mData.alternativeUploadSpeedLimit},
-             {alternativeSpeedLimitsScheduledKey, mData.alternativeSpeedLimitsScheduled},
-             {alternativeSpeedLimitsBeginTimeKey, mData.alternativeSpeedLimitsBeginTime.msecsSinceStartOfDay() / 60000},
-             {alternativeSpeedLimitsEndTimeKey, mData.alternativeSpeedLimitsEndTime.msecsSinceStartOfDay() / 60000},
-             {alternativeSpeedLimitsDaysKey,
-              alternativeSpeedLimitsDaysMapper.toJsonConstant(mData.alternativeSpeedLimitsDays)},
+        if (changes.downloadQueueEnabled) {
+            mData.downloadQueueEnabled = *changes.downloadQueueEnabled;
+            properties.insert(downloadQueueEnabledKey, mData.downloadQueueEnabled);
+        }
+        if (changes.downloadQueueSize) {
+            mData.downloadQueueSize = *changes.downloadQueueSize;
+            properties.insert(downloadQueueSizeKey, mData.downloadQueueSize);
+        }
+        if (changes.seedQueueEnabled) {
+            mData.seedQueueEnabled = *changes.seedQueueEnabled;
+            properties.insert(seedQueueEnabledKey, mData.seedQueueEnabled);
+        }
+        if (changes.seedQueueSize) {
+            mData.seedQueueSize = *changes.seedQueueSize;
+            properties.insert(seedQueueSizeKey, mData.seedQueueSize);
+        }
+        if (changes.idleQueueLimited) {
+            mData.idleQueueLimited = *changes.idleQueueLimited;
+            properties.insert(idleQueueLimitedKey, mData.idleQueueLimited);
+        }
+        if (changes.idleQueueLimit) {
+            mData.idleQueueLimit = *changes.idleQueueLimit;
+            properties.insert(idleQueueLimitKey, mData.idleQueueLimit);
+        }
 
-             {peerPortKey, mData.peerPort},
-             {randomPortEnabledKey, mData.randomPortEnabled},
-             {portForwardingEnabledKey, mData.portForwardingEnabled},
-             {encryptionModeKey, encryptionModeMapper.toJsonConstant(mData.encryptionMode)},
-             {utpEnabledKey, mData.utpEnabled},
-             {pexEnabledKey, mData.pexEnabled},
-             {dhtEnabledKey, mData.dhtEnabled},
-             {lpdEnabledKey, mData.lpdEnabled},
-             {maximumPeersPerTorrentKey, mData.maximumPeersPerTorrent},
-             {maximumPeersGloballyKey, mData.maximumPeersGlobally}}
-        );
+        if (changes.downloadSpeedLimited) {
+            mData.downloadSpeedLimited = *changes.downloadSpeedLimited;
+            properties.insert(downloadSpeedLimitedKey, mData.downloadSpeedLimited);
+        }
+        if (changes.downloadSpeedLimit) {
+            mData.downloadSpeedLimit = *changes.downloadSpeedLimit;
+            properties.insert(downloadSpeedLimitKey, mData.downloadSpeedLimit);
+        }
+        if (changes.uploadSpeedLimited) {
+            mData.uploadSpeedLimited = *changes.uploadSpeedLimited;
+            properties.insert(uploadSpeedLimitedKey, mData.uploadSpeedLimited);
+        }
+        if (changes.uploadSpeedLimit) {
+            mData.uploadSpeedLimit = *changes.uploadSpeedLimit;
+            properties.insert(uploadSpeedLimitKey, mData.uploadSpeedLimit);
+        }
+        if (changes.alternativeSpeedLimitsEnabled) {
+            mData.alternativeSpeedLimitsEnabled = *changes.alternativeSpeedLimitsEnabled;
+            properties.insert(alternativeSpeedLimitsEnabledKey, mData.alternativeSpeedLimitsEnabled);
+        }
+        if (changes.alternativeDownloadSpeedLimit) {
+            mData.alternativeDownloadSpeedLimit = *changes.alternativeDownloadSpeedLimit;
+            properties.insert(alternativeDownloadSpeedLimitKey, mData.alternativeDownloadSpeedLimit);
+        }
+        if (changes.alternativeUploadSpeedLimit) {
+            mData.alternativeUploadSpeedLimit = *changes.alternativeUploadSpeedLimit;
+            properties.insert(alternativeUploadSpeedLimitKey, mData.alternativeUploadSpeedLimit);
+        }
+        if (changes.alternativeSpeedLimitsScheduled) {
+            mData.alternativeSpeedLimitsScheduled = *changes.alternativeSpeedLimitsScheduled;
+            properties.insert(alternativeSpeedLimitsScheduledKey, mData.alternativeSpeedLimitsScheduled);
+        }
+        if (changes.alternativeSpeedLimitsBeginTime) {
+            mData.alternativeSpeedLimitsBeginTime = *changes.alternativeSpeedLimitsBeginTime;
+            properties.insert(
+                alternativeSpeedLimitsBeginTimeKey,
+                mData.alternativeSpeedLimitsBeginTime.msecsSinceStartOfDay() / 60000
+            );
+        }
+        if (changes.alternativeSpeedLimitsEndTime) {
+            mData.alternativeSpeedLimitsEndTime = *changes.alternativeSpeedLimitsEndTime;
+            properties.insert(
+                alternativeSpeedLimitsEndTimeKey,
+                mData.alternativeSpeedLimitsEndTime.msecsSinceStartOfDay() / 60000
+            );
+        }
+        if (changes.alternativeSpeedLimitsDays) {
+            mData.alternativeSpeedLimitsDays = *changes.alternativeSpeedLimitsDays;
+            properties.insert(
+                alternativeSpeedLimitsDaysKey,
+                alternativeSpeedLimitsDaysMapper.toJsonConstant(mData.alternativeSpeedLimitsDays)
+            );
+        }
+
+        if (changes.peerPort) {
+            mData.peerPort = *changes.peerPort;
+            properties.insert(peerPortKey, mData.peerPort);
+        }
+        if (changes.randomPortEnabled) {
+            mData.randomPortEnabled = *changes.randomPortEnabled;
+            properties.insert(randomPortEnabledKey, mData.randomPortEnabled);
+        }
+        if (changes.portForwardingEnabled) {
+            mData.portForwardingEnabled = *changes.portForwardingEnabled;
+            properties.insert(portForwardingEnabledKey, mData.portForwardingEnabled);
+        }
+        if (changes.encryptionMode) {
+            mData.encryptionMode = *changes.encryptionMode;
+            properties.insert(encryptionModeKey, encryptionModeMapper.toJsonConstant(mData.encryptionMode));
+        }
+        if (changes.utpEnabled) {
+            mData.utpEnabled = *changes.utpEnabled;
+            properties.insert(utpEnabledKey, mData.utpEnabled);
+        }
+        if (changes.pexEnabled) {
+            mData.pexEnabled = *changes.pexEnabled;
+            properties.insert(pexEnabledKey, mData.pexEnabled);
+        }
+        if (changes.dhtEnabled) {
+            mData.dhtEnabled = *changes.dhtEnabled;
+            properties.insert(dhtEnabledKey, mData.dhtEnabled);
+        }
+        if (changes.lpdEnabled) {
+            mData.lpdEnabled = *changes.lpdEnabled;
+            properties.insert(lpdEnabledKey, mData.lpdEnabled);
+        }
+        if (changes.maximumPeersPerTorrent) {
+            mData.maximumPeersPerTorrent = *changes.maximumPeersPerTorrent;
+            properties.insert(maximumPeersPerTorrentKey, mData.maximumPeersPerTorrent);
+        }
+        if (changes.maximumPeersGlobally) {
+            mData.maximumPeersGlobally = *changes.maximumPeersGlobally;
+            properties.insert(maximumPeersGloballyKey, mData.maximumPeersGlobally);
+        }
+
+        if (!properties.isEmpty()) {
+            emit changed();
+            mRpc->setSessionProperties(std::move(properties));
+        }
     }
 }
