@@ -205,11 +205,19 @@ namespace tremotesf {
         const auto currentServerName = Servers::instance()->currentServerName();
         for (const auto& server : servers) {
             auto* const action = mServerMenu->addAction(server.name);
-            action->setData(server.name);
             action->setCheckable(true);
             group->addAction(action);
             if (server.name == currentServerName) {
                 action->setChecked(true);
+            } else {
+                QObject::connect(
+                    action,
+                    &QAction::triggered,
+                    this,
+                    [name = server.name] { Servers::instance()->setCurrentServer(name); },
+                    // setCurrentServer will call updateServerMenu which will clear the menu, do it in the next event loop iteration just in case
+                    Qt::QueuedConnection
+                );
             }
         }
         mServerMenu->addSeparator();
@@ -217,19 +225,12 @@ namespace tremotesf {
             QIcon::fromTheme("network-server"_L1),
             qApp->translate("tremotesf", "&Connection Settings")
         );
-        QObject::connect(mServerMenu, &QMenu::triggered, this, [this, connectionSettingsAction](QAction* action) {
-            if (action == connectionSettingsAction) {
-                emit showConnectionSettingsDialog();
-            } else {
-                const auto selectedName = action->data().toString();
-                const auto servers = Servers::instance()->servers();
-                if (std::ranges::contains(servers, selectedName, &Server::name)) {
-                    Servers::instance()->setCurrentServer(selectedName);
-                } else {
-                    warning().log("Selected server {} which no longer exists", selectedName);
-                }
-            }
-        });
+        QObject::connect(
+            connectionSettingsAction,
+            &QAction::triggered,
+            this,
+            &MainWindowStatusBar::showConnectionSettingsDialog
+        );
     }
 
     void MainWindowStatusBar::updateStatusLabels() {
