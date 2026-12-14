@@ -1019,11 +1019,11 @@ namespace tremotesf {
             }
         }
 
-        void removeSelectedTorrents(bool deleteFiles) {
-            const auto ids = mTorrentsModel.idsFromIndexes(
+        void removeSelectedTorrents(const bool deleteFiles) {
+            const auto hashes = mTorrentsModel.hashesFromIndexes(
                 mTorrentsProxyModel.sourceIndexes(mTorrentsView.selectionModel()->selectedRows())
             );
-            if (ids.empty()) {
+            if (hashes.empty()) {
                 return;
             }
 
@@ -1054,7 +1054,7 @@ namespace tremotesf {
             setRemoveText();
             QObject::connect(&deleteFilesCheckBox, &QCheckBox::toggled, this, setRemoveText);
 
-            if (ids.size() == 1) {
+            if (hashes.size() == 1) {
                 //: Dialog title
                 dialog.setWindowTitle(qApp->translate("tremotesf", "Delete Torrent"));
                 dialog.setText(qApp->translate("tremotesf", "Are you sure you want to delete this torrent?"));
@@ -1062,7 +1062,7 @@ namespace tremotesf {
                 //: Dialog title
                 dialog.setWindowTitle(qApp->translate("tremotesf", "Delete Torrents"));
                 // Don't put static_cast in qApp->translate() - lupdate doesn't like it
-                const auto count = static_cast<int>(ids.size());
+                const auto count = static_cast<int>(hashes.size());
                 //: %Ln is a number of torrents selected for deletion
                 dialog.setText(qApp->translate(
                     "tremotesf",
@@ -1073,7 +1073,7 @@ namespace tremotesf {
             }
 
             if (dialog.exec() == QMessageBox::Ok) {
-                mViewModel.rpc()->removeTorrents(ids, deleteFilesCheckBox.checkState() == Qt::Checked);
+                mViewModel.rpc()->removeTorrents(hashes, deleteFilesCheckBox.checkState() == Qt::Checked);
             }
         }
 

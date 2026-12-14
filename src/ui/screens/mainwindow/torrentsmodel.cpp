@@ -440,4 +440,10 @@ namespace tremotesf {
                | std::views::transform([this](const QModelIndex& index) { return torrentAtIndex(index)->data().id; })
                | std::ranges::to<std::vector>();
     }
+
+    std::vector<QString> TorrentsModel::hashesFromIndexes(const QModelIndexList& indexes) const {
+        return indexes
+               | std::views::transform([this](const auto& index) { return torrentAtIndex(index)->data().hashString; })
+               | std::ranges::to<std::vector>();
+    }
 }

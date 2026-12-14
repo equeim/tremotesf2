@@ -449,9 +449,9 @@ namespace tremotesf {
         mBackgroundRequestsCoroutineScope.launch(postRequest("torrent-stop"_L1, {{u"ids"_s, toJsonArray(ids)}}));
     }
 
-    void Rpc::removeTorrents(std::span<const int> ids, bool deleteFiles) {
+    void Rpc::removeTorrents(const std::span<const QString> hashes, bool deleteFiles) {
         mBackgroundRequestsCoroutineScope.launch(
-            postRequest("torrent-remove"_L1, {{u"ids"_s, toJsonArray(ids)}, {u"delete-local-data"_s, deleteFiles}})
+            postRequest("torrent-remove"_L1, {{u"ids"_s, toJsonArray(hashes)}, {u"delete-local-data"_s, deleteFiles}})
         );
     }
 

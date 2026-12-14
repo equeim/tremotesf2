@@ -67,6 +67,7 @@ namespace tremotesf {
         Torrent* torrentAtRow(int row) const;
 
         std::vector<int> idsFromIndexes(const QModelIndexList& indexes) const;
+        std::vector<QString> hashesFromIndexes(const QModelIndexList& indexes) const;
 
     private:
         QPointer<Rpc> mRpc;
