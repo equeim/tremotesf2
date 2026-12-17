@@ -54,6 +54,27 @@ SPDX-License-Identifier: CC0-1.0
   <developer_name>Alexey Rochev</developer_name>
 
   <releases>
+    <release date="2026-12-20" version="2.11.0">
+      <description>
+        <p>Added</p>
+        <ul>
+          <li>Local network permission explanation on macOS</li>
+          <li>Button in status bar to toggle alternative speed limits</li>
+        </ul>
+        <p>Changed</p>
+        <ul>
+          <li>Download&#47;upload speed numbers jump around less with certain fonts</li>
+          <li>Clicking in server name in status bar opens menu for changing servers (previously it was a context menu)</li>
+        </ul>
+        <p>Fixed</p>
+        <ul>
+          <li>Crash when clicking on tray icon on recent macOS versions</li>
+          <li>Crash when torrent added via magnet link downloads its metadata while its properties are open (thanks @ngoquang2708)</li>
+          <li>Occasional crashes when exiting the app</li>
+          <li>Saving idle seeding limit</li>
+        </ul>
+      </description>
+    </release>
     <release date="2026-07-28" version="2.10.1">
       <description>
         <p>Fixed</p>
