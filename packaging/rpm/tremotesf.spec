@@ -7,7 +7,7 @@
 %global app_id org.equeim.Tremotesf
 
 Name:       tremotesf
-Version:    2.10.1
+Version:    2.11.0
 Release:    1%{!?suse_version:%{?dist}}
 Summary:    Remote GUI for transmission-daemon
 %if %{defined suse_version}
@@ -105,6 +105,9 @@ desktop-file-validate %{buildroot}/%{_datadir}/applications/%{app_id}.desktop
 %{_metainfodir}/%{app_id}.appdata.xml
 
 %changelog
+* Sun Dec 20 2026 Alexey Rochev <equeim@gmail.com> - 2.11.0-1
+- tremotesf-2.11.0
+
 * Tue Jul 28 2026 Alexey Rochev <equeim@gmail.com> - 2.10.1-1
 - tremotesf-2.10.1
 

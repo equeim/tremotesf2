@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.11.0] - 2026-12-20
+### Added
+- Local network permission explanation on macOS
+- Button in status bar to toggle alternative speed limits
+
+### Changed
+- Download/upload speed numbers jump around less with certain fonts
+- Clicking in server name in status bar opens menu for changing servers (previously it was a context menu)
+
+### Fixed
+- Crash when clicking on tray icon on recent macOS versions
+- Crash when torrent added via magnet link downloads its metadata while its properties are open (thanks @ngoquang2708)
+- Occasional crashes when exiting the app
+- Saving idle seeding limit
+
 ## [2.10.1] - 2026-07-28
 ### Fixed
 - Crash on startup on Windows
