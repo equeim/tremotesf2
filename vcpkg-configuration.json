@@ -2,13 +2,13 @@
     "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg-configuration.schema.json",
     "default-registry": {
         "kind": "builtin",
-        "baseline": "a4f7741c53c97354fc43222fea17955c657dd549"
+        "baseline": "bb3e70af7137ae518be7b21d12635ed1735342df"
     },
     "registries": [
         {
             "kind": "git",
             "repository": "https://github.com/equeim/vcpkg-registry.git",
-            "baseline": "2f5fb737424867aea4175642c359e01578096d43",
+            "baseline": "17ba69335d916d2f5914010ec0b3345fb39ddd94",
             "packages": [
                 "qttools",
                 "shared-mime-info"
