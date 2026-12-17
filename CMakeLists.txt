@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: CC0-1.0
 
 cmake_minimum_required(VERSION 3.31)
-cmake_policy(VERSION ${CMAKE_MINIMUM_REQUIRED_VERSION}...4.4)
+cmake_policy(VERSION ${CMAKE_MINIMUM_REQUIRED_VERSION}...4.5)
 
 include(cmake/VcpkgHostTriplet.cmake)
 
