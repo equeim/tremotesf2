@@ -8,7 +8,7 @@
         {
             "kind": "git",
             "repository": "https://github.com/equeim/vcpkg-registry.git",
-            "baseline": "17ba69335d916d2f5914010ec0b3345fb39ddd94",
+            "baseline": "9a1f6c59dee443dbc58a76dcef34bc71a44da410",
             "packages": [
                 "qttools",
                 "shared-mime-info"
