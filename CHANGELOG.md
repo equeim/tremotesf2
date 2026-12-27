@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.11.1] - 2026-12-28
+### Fixed
+- Info.plist metadata on macOS
+
 ## [2.11.0] - 2026-12-20
 ### Added
 - Local network permission explanation on macOS
